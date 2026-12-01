@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------
+# Imagem do FRONTEND (React) servida pelo NGINX - build multi-stage
+# ---------------------------------------------------------------
+
+# ===== Estágio 1: compilar o React com Node 18 =====
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+# O Cypress (testes) não é necessário para gerar o build; evita baixar o binário
+ENV CYPRESS_INSTALL_BINARY=0
+
+# Instala as dependências primeiro (aproveita o cache)
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+# Copia o código do frontend (sem alterações)
+COPY frontend/ ./
+
+# Endereço da API gravado no JavaScript durante o build.
+# "/api" = mesmo endereço do site; o NGINX repassa para o backend.
+ARG REACT_APP_BACKEND_URL=/api
+ENV REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL}
+
+RUN npm run build
+
+# ===== Estágio 2: imagem final só com NGINX + arquivos compilados =====
+FROM nginx:1.28-alpine
+
+# Configuração do proxy reverso e do balanceamento
+COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Arquivos estáticos gerados no estágio 1
+COPY --from=build /app/build /usr/share/nginx/html
+
+EXPOSE 80
