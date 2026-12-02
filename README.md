@@ -87,13 +87,30 @@ flowchart LR
 
 ## Pré-requisitos
 
-- Docker Engine 24+ (ou Docker Desktop) com Docker Compose v2
-- Porta 80 livre (ou altere `HTTP_PORT` no `.env`)
+Para rodar o projeto só é preciso ter instalado:
+
+| Ferramenta     | Versão testada | Versão mínima | Observação                            |
+|----------------|----------------|---------------|---------------------------------------|
+| Docker Engine  | 28.1.1         | 24.0          | ou Docker Desktop 4.x (Windows/macOS) |
+| Docker Compose | 2.35.1         | 2.20 (v2)     | comando `docker compose` (com espaço) |
+| Git            | 2.25.1         | 2.x           | para clonar o repositório             |
+
+Também é preciso ter a porta 80 livre (ou alterar `HTTP_PORT` no `.env`).
+
+Python, Node e Postgres **não** precisam estar instalados: rodam dentro dos containers,
+nas versões abaixo.
+
+| Componente      | Imagem base            | Versão                         |
+|-----------------|------------------------|--------------------------------|
+| Backend (Flask) | `python:3.12-slim`     | Python 3.12, Flask 3.0.3       |
+| Build do React  | `node:18-alpine`       | Node 18, React 18              |
+| Proxy / frontend| `nginx:1.28-alpine`    | NGINX 1.28 (exige ≥ 1.27.3)    |
+| Banco de dados  | `postgres:16-alpine`   | PostgreSQL 16                  |
 
 ## Instalação e execução
 
 ```bash
-git clone https://github.com/SEU_USUARIO/guess_game.git
+git clone https://github.com/lucianarolimc/guess_game.git
 cd guess_game
 docker compose up -d --build
 docker compose ps        # aguarde todos "healthy" / "running"
